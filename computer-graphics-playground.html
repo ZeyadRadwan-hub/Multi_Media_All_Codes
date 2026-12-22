@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Computer Graphics: Code Playground</title>
+<meta name="claude:search" content="Interactive cheat sheet of OpenCV and NumPy computer graphics basics: drawing lines, rectangles and circles, rotation matrix and line clipping. Each topic has commented code, a plain explanation, a worked math example and a Run button that draws the result on a canvas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7f8;--fg:#14323b;--mut:#5b7480;--card:#fff;--bd:#d5e0e4;--a:#1f7a8c;--code:#1e2227;--codefg:#e6e6e6;--cm:#7fb685;--log:#10151a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--fg:#e3eef1;--mut:#8fa8b3;--card:#17262c;--bd:#27414a}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--fg:#e3eef1;--mut:#8fa8b3;--card:#17262c;--bd:#27414a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 400px at 0% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),radial-gradient(800px 400px at 100% 0%,color-mix(in srgb,#e11d74 14%,transparent),transparent),var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:34px;margin:0 0 4px;background:linear-gradient(90deg,#0284c7,#9333ea,#e11d74,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.sub{color:var(--mut);margin:0 0 16px;font-size:18px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.nav button{border:2px solid var(--c);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:15px;transition:transform .12s}
+.nav button:hover{transform:translateY(-2px)}
+.nav button.on{background:var(--c);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--a);border-radius:12px;padding:18px;min-width:0}
+.tag{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--a);font-weight:700}
+h2{margin:2px 0 8px;font-size:28px}
+#sum{font-size:17.5px;line-height:1.65;margin:0 0 12px}
+pre{margin:0;background:var(--code);color:var(--codefg);border-radius:8px;padding:14px;overflow:auto;font:15px/1.65 ui-monospace,Menlo,Consolas,monospace;max-height:560px}
+.c{color:var(--cm)}.k{color:#ff7ab2}.s{color:#f9c66b}.n{color:#ffa657}.m{color:#79c0ff}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+.run{background:var(--a);color:#fff;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px color-mix(in srgb,var(--a) 45%,transparent)}
+.run:disabled{opacity:.6;cursor:wait}
+.par{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut)}
+.par input[type=range]{accent-color:var(--a)}
+.par input[type=text]{font:inherit;font-size:15px;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);width:170px}
+.log{background:var(--log);color:#b9e4c4;border-left:4px solid var(--a);border-radius:8px;padding:10px 12px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:70px;white-space:pre-wrap;word-break:break-word}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.figs figure{margin:0;max-width:100%}
+.figs canvas{display:block;max-width:100%;height:auto;border:2px solid var(--a);border-radius:6px}
+.figs figcaption{font-size:14px;color:var(--mut);margin-top:3px}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:14px 0}
+.mx{margin:0;text-align:center}
+.mx table{border-collapse:separate;border-spacing:3px;margin:0 auto;border-left:3px solid var(--a);border-right:3px solid var(--a);border-radius:6px;padding:2px 4px}
+.mx td{min-width:42px;padding:6px 9px;background:color-mix(in srgb,var(--a) 12%,var(--card));border-radius:5px;font:600 16px ui-monospace,Menlo,Consolas,monospace}
+.mx td.h{background:var(--a);color:#fff}
+.mx figcaption{font-size:14px;color:var(--mut);margin-top:5px;max-width:280px}
+.arr{font-size:30px;color:var(--a);font-weight:700}
+.ml{margin:10px 0;font-size:17.5px}
+.ml code{background:color-mix(in srgb,var(--a) 14%,var(--card));padding:1px 6px;border-radius:5px;font-size:15.5px}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.rec div{border-left:4px solid var(--a);padding:2px 12px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Computer Graphics: Code Playground</h1>
+<p class="sub">Pick a topic, read the commented code, press Run to see a simulated result, then follow the worked math example. Everything runs in your browser, offline.</p>
+<div class="nav" id="nav"></div>
+<div class="grid">
+ <div class="card"><div class="tag" id="tag"></div><h2 id="ttl"></h2><p id="sum"></p><pre id="code"></pre></div>
+ <div class="card"><div class="tag">Simulated run</div>
+  <div class="row"><button class="run" id="run">▶ Run code</button><span id="pars" style="display:contents"></span></div>
+  <div class="log" id="log">Press Run to execute…</div>
+  <div class="figs" id="figs"></div>
+  <div class="note" id="note"></div>
+ </div>
+</div>
+<div class="card" style="margin-top:16px"><div class="tag">Worked example</div><h2>How the math works, step by step</h2><div id="mbody"></div></div>
+<div class="card" style="margin-top:16px"><div class="tag">Quick recap from the slides</div><h2>The big picture</h2>
+ <div class="rec">
+  <div><b>Raster vs vector.</b> Raster images are grids of pixels (photos, games): detailed but they blur when enlarged. Vector images store points, lines and curves as formulas: they scale with no quality loss (logos, architecture drawings).</div>
+  <div><b>Rendering steps.</b> Modeling (build 3D objects) → Transforming (position, scale, rotate) → Shading (colours, textures) → Lighting (shadows, highlights) → Projecting (3D to a 2D image).</div>
+  <div><b>Coordinates.</b> Cartesian (x, y) or (x, y, z) gives the position of every point. In image drawing functions such as cv2.line and cv2.rectangle, (x, y) is measured from the top-left corner of the image.</div>
+ </div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const COL=['#e11d74','#f97316','#16a34a','#0d9488','#0284c7','#4f46e5','#9333ea','#c026d3','#e11d48'];
+const bgr=(b,g,r)=>'rgb('+r+','+g+','+b+')';
+const WH='rgb(255,255,255)';
+function cv(w,h,fill){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(fill){x.fillStyle=fill;x.fillRect(0,0,w,h)}return[c,x]}
+function seg(x,a,b,col,th){x.strokeStyle=col;x.lineWidth=th;x.lineCap='butt';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+const f2=v=>(Math.round(v*100)/100).toString();
+
+const T=[
+{id:'line',tag:'2D drawing · cv2.line',name:'Drawing a Line',
+ sum:'cv2.line draws a straight segment between two points directly into a NumPy array. The image is just an array of shape (height, width, channels); np.ones(...) * 255 makes every channel 255, which is white. Points are written (x, y), but the array is indexed [row, column], so a point (50, 100) lives at image[100, 50]. Colours are in BGR order, so (0, 0, 255) is red (the slide screenshot looks blue because matplotlib reads the same numbers as RGB).',
+ code:`import cv2
+import numpy as np
+
+# Create a blank white image: shape = (height, width, channels)
+# np.ones gives 1s, times 255 -> every pixel/channel is 255 (white)
+image = np.ones((500, 500, 3), dtype=np.uint8) * 255
+
+# Define the starting and ending coordinates of the line (x, y)
+start_point = (50, 100)   # starting coordinates
+end_point = (450, 400)    # ending coordinates
+
+# Define the color (Red in BGR format) and thickness of the line
+color = (0, 0, 255)       # BGR: Blue=0, Green=0, Red=255
+thickness = 5             # thickness of the line in pixels
+
+# Draw the line on the image
+cv2.line(image, start_point, end_point, color, thickness)
+
+# Display the result
+cv2.imshow("Straight Line", image)
+cv2.waitKey(0)            # wait for a key press
+cv2.destroyAllWindows()   # close the window`,
+ par:[{k:'th',label:'thickness',type:'range',min:1,max:20,step:1,val:5}],
+ run(P){const[c,x]=cv(500,500,WH);seg(x,[50,100],[450,400],bgr(0,0,255),P.th);
+  return{log:['image.shape = (500, 500, 3)','image[0, 0]   = [255 255 255]   # white background','cv2.line((50, 100) -> (450, 400), color=(0, 0, 255), thickness='+P.th+')','image[100, 50] = [0 0 255]       # row 100, column 50: BGR red'],outs:[['Straight Line',c]],note:'The slide figure shows blue only because matplotlib treats the numbers as RGB; cv2.imshow shows red.'}}},
+{id:'rect',tag:'2D drawing · cv2.rectangle',name:'Drawing a Rectangle',
+ sum:'cv2.rectangle draws a rectangle from two opposite corners, both written as (x, y): usually the top-left and the bottom-right. Thickness works like it does for a circle: a positive number draws only the border and −1 fills the whole rectangle. The colour is BGR again, so (0, 255, 0) is green. Under the hood a rectangle is just four straight lines, which is why it comes right after the line.',
+ code:`import cv2
+import numpy as np
+
+# Create a blank white image: shape = (height, width, channels)
+image = np.ones((500, 500, 3), dtype=np.uint8) * 255
+
+# A rectangle is defined by two opposite corners, each written as (x, y)
+top_left = (100, 150)       # upper-left corner
+bottom_right = (400, 350)   # lower-right corner
+
+# Define the color (Green in BGR format) and thickness of the border
+color = (0, 255, 0)         # BGR: Blue=0, Green=255, Red=0
+thickness = 5               # border width in pixels (-1 fills the rectangle)
+
+# Draw the rectangle on the image
+cv2.rectangle(image, top_left, bottom_right, color, thickness)
+
+# Display the result
+cv2.imshow("Rectangle", image)
+cv2.waitKey(0)              # wait for a key press
+cv2.destroyAllWindows()     # close the window`,
+ par:[{k:'th',label:'thickness',type:'range',min:-1,max:30,step:1,val:5}],
+ run(P){const[c,x]=cv(500,500,WH);
+  if(P.th<0){x.fillStyle=bgr(0,255,0);x.fillRect(100,150,301,201)}else{x.strokeStyle=bgr(0,255,0);x.lineWidth=P.th;x.strokeRect(100,150,300,200)}
+  return{log:['image.shape = (500, 500, 3)','top_left = (100, 150), bottom_right = (400, 350)','width = 400 - 100 = 300 px, height = 350 - 150 = 200 px','thickness = '+P.th+(P.th<0?'   # -1: filled rectangle':'   # border only'),'image[150, 100] = [0 255 0]   # top-left corner (row 150, column 100)','image[250, 250] = '+(P.th<0?'[0 255 0]       # inside the rectangle: filled':'[255 255 255]   # inside the rectangle: still white')],outs:[['Rectangle',c]]}}},
+{id:'circle',tag:'2D drawing · cv2.circle',name:'Drawing a Circle',
+ sum:'cv2.circle needs a centre (x, y), a radius in pixels, a colour and a thickness. A positive thickness draws only the ring; thickness −1 fills the whole disk. In BGR, (255, 0, 0) is blue. Try the sliders: the radius changes the size, and a thickness of −1 turns the outline into a solid circle.',
+ code:`import cv2
+import numpy as np
+
+# Create a blank white image
+image = np.ones((500, 500, 3), dtype=np.uint8) * 255
+
+# Define the center and radius of the circle
+center_coordinates = (250, 250)  # center of the circle (x, y)
+radius = 100                     # radius in pixels
+
+# Define the color (Blue in BGR format) and thickness of the circle edge
+color = (255, 0, 0)   # blue in BGR
+thickness = 5         # thickness of the edge (-1 for filled)
+
+# Draw the circle on the image
+cv2.circle(image, center_coordinates, radius, color, thickness)
+
+# Display the result
+cv2.imshow("Circle", image)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ par:[{k:'r',label:'radius',type:'range',min:20,max:240,step:10,val:100},{k:'th',label:'thickness',type:'range',min:-1,max:30,step:1,val:5}],
+ run(P){const[c,x]=cv(500,500,WH);x.beginPath();x.arc(250,250,P.r,0,Math.PI*2);
+  if(P.th<0){x.fillStyle=bgr(255,0,0);x.fill()}else{x.strokeStyle=bgr(255,0,0);x.lineWidth=P.th;x.stroke()}
+  return{log:['center = (250, 250), radius = '+P.r,'thickness = '+P.th+(P.th<0?'   # -1 means filled disk':'   # outline only'),'cv2.circle(...) drawn in BGR (255, 0, 0) = blue'],outs:[['Circle',c]]}}},
+{id:'rot',tag:'Transform · cv2.getRotationMatrix2D',name:'Rotation',
+ sum:'Rotation is a two-step job. cv2.getRotationMatrix2D builds a 2×3 matrix from the centre point, the angle and a scale factor; cv2.warpAffine then moves every pixel with that matrix. Positive angles rotate counter-clockwise. The output keeps the same size as the input, so corners that rotate outside are cut off, and new empty corners are filled with black.',
+ code:`import cv2
+import numpy as np
+
+# Create a blank white image and draw a filled green rectangle
+img = np.ones((300, 300, 3), dtype=np.uint8) * 255
+cv2.rectangle(img, (100, 100), (200, 200), (0, 255, 0), -1)
+
+# Define the center of rotation, angle, and scale
+center = (img.shape[1] // 2, img.shape[0] // 2)  # center of the image (x, y)
+angle = 45     # rotation angle in degrees (positive = counter-clockwise)
+scale = 1.0    # scale factor (1.0 = same size)
+
+# Get the 2x3 rotation matrix and apply the transformation
+rotation_matrix = cv2.getRotationMatrix2D(center, angle, scale)
+rotated_img = cv2.warpAffine(img, rotation_matrix, (img.shape[1], img.shape[0]))
+
+# Display the original and rotated images
+cv2.imshow("Original Image", img)
+cv2.imshow("Rotated Image", rotated_img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ par:[{k:'ang',label:'angle',type:'range',min:-180,max:180,step:5,val:45}],
+ run(P){const[o,ox]=cv(300,300,WH);ox.fillStyle=bgr(0,255,0);ox.fillRect(100,100,101,101);
+  const[r,rx]=cv(300,300,'#000');rx.translate(150,150);rx.rotate(-P.ang*Math.PI/180);rx.drawImage(o,-150,-150);
+  const a=Math.cos(P.ang*Math.PI/180),b=Math.sin(P.ang*Math.PI/180),tx=(1-a)*150-b*150,ty=b*150+(1-a)*150;
+  return{log:['center = (150, 150), angle = '+P.ang+', scale = 1.0','rotation_matrix =','[['+f2(a)+'  '+f2(b)+'  '+f2(tx)+']',' ['+f2(-b)+'  '+f2(a)+'  '+f2(ty)+']]','warpAffine output size = (300, 300); empty corners = black'],outs:[['Original Image',o],['Rotated Image',r]]}}},
+{id:'clip1',tag:'Clipping · concept',name:'Clipping: Lines Without Clipping',
+ sum:'Clipping means drawing only the part of a shape that lies inside a window. This first program sets up the test scene: a green clipping window and two lines (blue diagonal, red vertical) that pass through it and stick out on both sides. Nothing is clipped yet, so both lines run across the whole image. The Cohen–Sutherland algorithm, named in the slide title, decides what to keep by giving every end point a 4-bit region code.',
+ code:`import cv2
+import numpy as np
+
+# Create a blank white image
+img = np.ones((400, 400, 3), dtype=np.uint8) * 255
+
+# Draw a clipping window (green rectangle)
+cv2.rectangle(img, (100, 100), (300, 300), (0, 255, 0), 2)
+
+# Draw lines to be clipped (not clipped yet!)
+cv2.line(img, (50, 50), (350, 350), (255, 0, 0), 2)   # blue line
+cv2.line(img, (150, 50), (150, 350), (0, 0, 255), 2)  # red line
+
+# Display the result
+cv2.imshow("Clipping Simulation", img)`,
+ run(){const[c,x]=cv(400,400,WH);x.strokeStyle=bgr(0,255,0);x.lineWidth=2;x.strokeRect(100,100,200,200);seg(x,[50,50],[350,350],bgr(255,0,0),2);seg(x,[150,50],[150,350],bgr(0,0,255),2);
+  return{log:['window: x 100..300, y 100..300','blue line (50,50) -> (350,350): both end points are OUTSIDE the window','red line (150,50) -> (150,350): both end points are OUTSIDE the window','No clipping applied: lines cross the whole image'],outs:[['Clipping Simulation (no clipping)',c]]}}},
+{id:'clip2',tag:'Clipping · simplified',name:'Clipping: Clamping to the Window',
+ sum:'The second program really keeps the lines inside the window by clamping end points: any coordinate beyond a window edge is pulled back to that edge before cv2.line draws. For the two lines in the slide this gives the correct result. Be aware it is a simplification: it moves each coordinate separately, so for lines that are not diagonal or axis-aligned it changes the slope. True Cohen–Sutherland instead calculates where the line crosses the window edge (see the worked example).',
+ code:`import cv2
+import numpy as np
+
+# Create a blank white image and draw the clipping window (green)
+img = np.ones((400, 400, 3), dtype=np.uint8) * 255
+cv2.rectangle(img, (100, 100), (300, 300), (0, 255, 0), 2)
+
+# Define clipping window boundaries
+x_min, y_min = 100, 100
+x_max, y_max = 300, 300
+
+# Draw lines and clip them (simplified approach: clamp the end points)
+# Blue line
+x1, y1 = 50, 50
+x2, y2 = 350, 350
+if x1 < x_min: x1 = x_min   # too far left  -> left edge
+if x2 > x_max: x2 = x_max   # too far right -> right edge
+if y1 < y_min: y1 = y_min   # too high      -> top edge
+if y2 > y_max: y2 = y_max   # too low       -> bottom edge
+cv2.line(img, (x1, y1), (x2, y2), (255, 0, 0), 2)
+
+# Red line (same clamping steps)
+x1, y1 = 150, 50
+x2, y2 = 150, 350
+if x1 < x_min: x1 = x_min
+if x2 > x_max: x2 = x_max
+if y1 < y_min: y1 = y_min
+if y2 > y_max: y2 = y_max
+cv2.line(img, (x1, y1), (x2, y2), (0, 0, 255), 2)
+
+cv2.imshow("Clipping Simulation", img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ run(){const[c,x]=cv(400,400,WH);x.strokeStyle=bgr(0,255,0);x.lineWidth=2;x.strokeRect(100,100,200,200);seg(x,[100,100],[300,300],bgr(255,0,0),2);seg(x,[150,100],[150,300],bgr(0,0,255),2);
+  return{log:['blue: (50, 50)->(350, 350) clamped to (100, 100)->(300, 300)','red:  (150, 50)->(150, 350) clamped to (150, 100)->(150, 300)','Both lines now stay inside the window'],outs:[['Clipping Simulation (clamped)',c]]}}}
+];
+
+const G=[[1,2,3],[4,5,6],[7,8,9]];
+const MATH={
+line:['<b>Which pixels does a line touch?</b> OpenCV uses a Bresenham-style method that needs only whole-number additions. Example: from (0,0) to (5,2), so dx = 5 and dy = 2.','Start with <code>d = 2·dy − dx = −1</code>. For each next x: if d &gt; 0, y goes up by 1 and <code>d += 2(dy − dx) = −6</code>; otherwise <code>d += 2·dy = +4</code>.','x=1: d=−1, so y stays 0 and d becomes 3. x=2: d=3, so y=1 and d=−3. x=3: d=−3, y stays 1, d=1. x=4: d=1, so y=2 and d=−5. x=5: d=−5, y stays 2.',{row:[{m:[[1,1,0,0,0,0],[0,0,1,1,0,0],[0,0,0,0,1,1]],cap:'Lit pixels (rows = y, columns = x)',hl:[[0,0],[0,1],[1,2],[1,3],[2,4],[2,5]]}]},'The true line y = 0.4x stays within half a pixel of every lit pixel. <b>Indexing:</b> the point (x=50, y=100) is stored at <code>image[100, 50]</code> (row first), and the colour (0, 0, 255) means B=0, G=0, R=255, which is red.'],
+rect:['<b>Two corners are enough.</b> A rectangle is fully described by two opposite corners (x1, y1) and (x2, y2). From them: <code>width = x2 − x1</code>, <code>height = y2 − y1</code> and centre = <code>((x1 + x2) ÷ 2, (y1 + y2) ÷ 2)</code>. For (100, 150) and (400, 350): width 300, height 200, centre (250, 250), perimeter 2 × (300 + 200) = 1000 and area 300 × 200 = 60000.','<b>It is four lines.</b> cv2.rectangle behaves like drawing (x1,y1) → (x2,y1), (x2,y1) → (x2,y2), (x2,y2) → (x1,y2) and (x1,y2) → (x1,y1). Tiny example on a 6×5 pixel grid with corners (1,1) and (4,3). Both corner pixels are included, so the shape covers 4 columns and 3 rows:',{row:[{m:[[0,0,0,0,0,0],[0,1,1,1,1,0],[0,1,0,0,1,0],[0,1,1,1,1,0],[0,0,0,0,0,0]],cap:'thickness = 1 (border only)',hl:[[1,1],[1,4],[3,1],[3,4]]},'→',{m:[[0,0,0,0,0,0],[0,1,1,1,1,0],[0,1,1,1,1,0],[0,1,1,1,1,0],[0,0,0,0,0,0]],cap:'thickness = −1 (filled)'}]},'Border pixels: 4 + 2 + 4 = <code>10</code>. Filled pixels: 4 × 3 = <code>12</code>. The difference of 2 is the hollow inside.','<b>Indexing reminder.</b> The corner (x=100, y=150) is stored at <code>image[150, 100]</code> (row first). Giving the other diagonal pair (top-right and bottom-left) draws exactly the same rectangle.'],
+circle:['<b>Circle equation:</b> a pixel (x, y) is on a circle of radius r around (cx, cy) when <code>(x−cx)² + (y−cy)² = r²</code>. With centre (250, 250) and r = 100:','Pixel (330, 310): 80² + 60² = 6400 + 3600 = <code>10000 = 100²</code>, so it is on the circle (a 3-4-5 triangle scaled by 20). Pixel (300, 300): 50² + 50² = 5000, which is less than 10000, so it is inside (filled when thickness = −1).','A tiny circle of radius 3 on a 7×7 pixel grid (a pixel is lit when its distance from the centre rounds to 3):',{row:[{m:[[0,0,1,1,1,0,0],[0,1,0,0,0,1,0],[1,0,0,0,0,0,1],[1,0,0,0,0,0,1],[1,0,0,0,0,0,1],[0,1,0,0,0,1,0],[0,0,1,1,1,0,0]],cap:'Radius 3 outline',hl:[[0,2],[0,3],[0,4],[3,0],[3,6],[6,3]]}]},'Thickness −1 lights every pixel with <code>dx² + dy² ≤ r²</code> instead of only the ring.'],
+rot:['<b>The 2×3 matrix.</b> With α = scale·cos(angle) and β = scale·sin(angle): <code>[[α, β, (1−α)·cx − β·cy], [−β, α, β·cx + (1−α)·cy]]</code>. For angle 45°, scale 1, centre (150, 150): α = β = 0.7071.',{row:[{m:[[0.7071,0.7071,-62.13],[-0.7071,0.7071,150]],cap:'rotation_matrix'}]},'Apply it to the point (200, 150), which is 50 pixels to the right of the centre: <code>x′ = 0.7071·200 + 0.7071·150 − 62.13 = 185.4</code> and <code>y′ = −0.7071·200 + 0.7071·150 + 150 = 114.6</code>.',{row:[{m:[[200,150]],cap:'Before (x, y)'},'→',{m:[[185.4,114.6]],cap:'After 45° (up and to the right of the centre)',hl:[[0,0],[0,1]]}]},'The point moved up the screen (smaller y), which is counter-clockwise because image y points down. Corners of a rotated square can leave the 300×300 canvas, and warpAffine fills the newly uncovered area with black.'],
+clip1:['<b>Region codes.</b> Each end point gets 4 bits: top (8) if y &lt; y_min, bottom (4) if y &gt; y_max, right (2) if x &gt; x_max, left (1) if x &lt; x_min. Window: x 100..300, y 100..300.',{row:[{m:[['Point','Code'],['(50, 50)','1001 (left + top)'],['(350, 350)','0110 (right + bottom)'],['(150, 50)','1000 (top)'],['(150, 350)','0100 (bottom)']],cap:'Codes of the four end points'}]},'<b>Decision rules.</b> If both codes are 0000 the line is fully inside: draw it. If the bitwise AND of the two codes is not 0 (both points are on the same outside side) it is fully outside: reject it. Otherwise it needs clipping.','Blue line: 1001 AND 0110 = <code>0000</code>, so it needs clipping. Red line: 1000 AND 0100 = <code>0000</code>, so it needs clipping too.','<b>Clip step:</b> move an outside point to where the line crosses a window edge, using <code>y = y1 + slope · (x − x1)</code> or the matching formula for x, and repeat. For the red line (vertical, x = 150): top crossing (150, 100) and bottom crossing (150, 300).'],
+clip2:['<b>What the clamp does.</b> Each coordinate is limited separately: <code>x = min(max(x, 100), 300)</code> and the same for y.',{row:[{m:[[50,50,350,350],[100,100,300,300]],cap:'Blue line (x1, y1, x2, y2): before and after',hl:[[1,0],[1,1],[1,2],[1,3]]},{m:[[150,50,150,350],[150,100,150,300]],cap:'Red line: before and after',hl:[[1,1],[1,3]]}]},'It works here because the blue line is a perfect diagonal (slope 1), so (100,100) and (300,300) lie on the same line, and the red line is vertical.','<b>Where it breaks:</b> take the line (50, 150) → (350, 250), slope 100 ÷ 300 = 1/3. Clamping gives (100, 150) → (300, 250), slope 100 ÷ 200 = <code>0.5</code>, a different line. True Cohen–Sutherland computes the crossings: at x = 100, y = 150 + 50/3 = <code>166.7</code>; at x = 300, y = 150 + 250/3 = <code>233.3</code>, so the clipped line is (100, 166.7) → (300, 233.3) and keeps slope 1/3.']
+};
+
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function mat(o){const hl=o.hl||[];return '<figure class="mx"><table>'+o.m.map((r,i)=>'<tr>'+r.map((v,j)=>'<td class="'+(hl.some(h=>h[0]==i&&h[1]==j)?'h':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</table><figcaption>'+(o.cap||'')+'</figcaption></figure>'}
+function renderMath(id){$('mbody').innerHTML=(MATH[id]||[]).map(b=>typeof b=='string'?'<p class="ml">'+b+'</p>':'<div class="mrow">'+b.row.map(x=>typeof x=='string'?'<span class="arr">'+x+'</span>':mat(x)).join('')+'</div>').join('')}
+let cur=0,P={},busy=false;
+function pick(i){cur=i;const t=T[i];P={};
+ document.documentElement.style.setProperty('--a',COL[i%COL.length]);
+ [...$('nav').children].forEach((b,j)=>b.classList.toggle('on',j==i));
+ $('tag').textContent=t.tag;$('ttl').textContent=t.name;$('sum').textContent=t.sum;
+ $('code').innerHTML=esc(t.code).replace(/(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(import|from|def|return|if|not|for|in|else|as|None)\b|\b(\d+\.?\d*)\b|\b(cv2|np)\b/gm,(x,c,s,k,n,m)=>'<span class="'+(c?'c':s?'s':k?'k':n?'n':'m')+'">'+x+'</span>');
+ $('pars').innerHTML='';
+ (t.par||[]).forEach(p=>{P[p.k]=p.val;const l=document.createElement('label');l.className='par';
+  const inp=document.createElement('input');inp.type=p.type;if(p.type=='range'){inp.min=p.min;inp.max=p.max;inp.step=p.step}inp.value=p.val;
+  const v=document.createElement('b');v.textContent=p.type=='range'?p.val:'';
+  inp.oninput=()=>{P[p.k]=p.type=='range'?+inp.value:inp.value;if(p.type=='range')v.textContent=inp.value};
+  l.append(p.label+' ',inp,v);$('pars').append(l)});
+ $('log').textContent='Press Run to execute…';$('figs').innerHTML='';$('note').textContent='';
+ renderMath(t.id);history.replaceState(null,'','#'+t.id)}
+T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.name;b.style.setProperty('--c',COL[i%COL.length]);b.onclick=()=>pick(i);$('nav').append(b)});
+$('run').onclick=async()=>{if(busy)return;busy=true;const btn=$('run');btn.disabled=true;btn.textContent='Running…';
+ const t=T[cur];$('figs').innerHTML='';$('note').textContent='';$('log').textContent='$ python script.py\n';
+ await new Promise(r=>setTimeout(r,50));
+ const res=t.run(P);
+ for(const l of res.log){await new Promise(r=>setTimeout(r,250));$('log').textContent+=l+'\n'}
+ await new Promise(r=>setTimeout(r,200));
+ res.outs.forEach(([cap,c])=>{const f=document.createElement('figure'),fc=document.createElement('figcaption');fc.textContent=cap;f.append(c,fc);$('figs').append(f)});
+ $('note').textContent=res.note||(res.outs.length?'The preview is drawn with the browser canvas, so it matches the effect of the OpenCV code rather than every pixel.':'');
+ btn.disabled=false;btn.textContent='▶ Run again';busy=false};
+try{const h=location.hash.slice(1),i=T.findIndex(t=>t.id==h);pick(i<0?0:i)}catch(e){pick(0)}
+</script>
+</body>
+</html>

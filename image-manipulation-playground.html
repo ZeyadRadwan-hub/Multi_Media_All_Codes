@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Image Manipulation: Code Playground</title>
+<meta name="claude:search" content="Interactive cheat sheet of OpenCV and Python image manipulation techniques: median filter, brightness and contrast, translation, rotation, resize, 8-bit to 24-bit, HSV edits, TV denoising and run-length encoding. Each has commented code, a short summary and a Run button that simulates the output on a sample image.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7f8;--fg:#14323b;--mut:#5b7480;--card:#fff;--bd:#d5e0e4;--ac:#1f7a8c;--acfg:#fff;--code:#1e2227;--codefg:#e6e6e6;--cm:#7fb685;--log:#10151a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--fg:#e3eef1;--mut:#8fa8b3;--card:#17262c;--bd:#27414a;--ac:#4fb3c7;--acfg:#06222a}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--fg:#e3eef1;--mut:#8fa8b3;--card:#17262c;--bd:#27414a;--ac:#4fb3c7;--acfg:#06222a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 16px}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.nav button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}
+.nav button.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;min-width:0}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);font-weight:600}
+h2{margin:2px 0 6px;font-size:20px}
+pre{margin:0;background:var(--code);color:var(--codefg);border-radius:8px;padding:14px;overflow-x:auto;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:460px}
+.c{color:var(--cm)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+.run{background:var(--ac);color:var(--acfg);border:0;border-radius:8px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.run:disabled{opacity:.6;cursor:wait}
+.par{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.par input[type=text]{font:inherit;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);width:170px}
+.log{background:var(--log);color:#b9e4c4;border-radius:8px;padding:10px 12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:54px;white-space:pre-wrap;word-break:break-word}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.figs figure{margin:0;max-width:100%}
+.figs canvas{display:block;max-width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;background:#000}
+.figs figcaption{font-size:12px;color:var(--mut);margin-top:3px}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+:root{--a:#1f7a8c}
+body{background:radial-gradient(900px 400px at 0% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),radial-gradient(800px 400px at 100% 0%,color-mix(in srgb,#e11d74 14%,transparent),transparent),var(--bg)}
+h1{background:linear-gradient(90deg,#0284c7,#9333ea,#e11d74,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.nav button{border:2px solid var(--c,var(--bd));transition:transform .12s}
+.nav button:hover{transform:translateY(-2px)}
+.nav button.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.card{border-top:4px solid var(--a)}
+.tag{color:var(--a)}
+.run{background:var(--a);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--a) 45%,transparent)}
+.log{border-left:4px solid var(--a)}
+.figs canvas{border:2px solid var(--a)}
+.par input[type=range]{accent-color:var(--a)}
+.k{color:#ff7ab2}.s{color:#f9c66b}.n{color:#ffa657}.m{color:#79c0ff}
+body{font-size:17px;line-height:1.6}
+.wrap{max-width:1240px}
+h1{font-size:34px}
+.sub{font-size:18px}
+.nav button{font-size:15px;padding:8px 14px}
+h2{font-size:28px}
+.tag{font-size:13px}
+#sum{font-size:17.5px;line-height:1.65}
+pre{font-size:15px;line-height:1.65;max-height:560px}
+.log{font-size:15px;min-height:70px}
+.run{font-size:17px;padding:11px 22px}
+.par{font-size:15px}
+.par input[type=text]{font-size:15px;width:200px}
+.figs figcaption{font-size:14px}
+.note{font-size:14px}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:14px 0}
+.mx{margin:0;text-align:center}
+.mx table{border-collapse:separate;border-spacing:3px;margin:0 auto;border-left:3px solid var(--a);border-right:3px solid var(--a);border-radius:6px;padding:2px 4px}
+.mx td{min-width:46px;padding:6px 9px;background:color-mix(in srgb,var(--a) 12%,var(--card));border-radius:5px;font:600 16px ui-monospace,Menlo,Consolas,monospace}
+.mx td.h{background:var(--a);color:#fff}
+.mx figcaption{font-size:14px;color:var(--mut);margin-top:5px;max-width:260px}
+.arr{font-size:30px;color:var(--a);font-weight:700}
+.ml{margin:10px 0;font-size:17.5px}
+.ml code{background:color-mix(in srgb,var(--a) 14%,var(--card));padding:1px 6px;border-radius:5px;font-size:15.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Image Manipulation: Code Playground</h1>
+<p class="sub">Pick a technique, read the commented code, then press Run to simulate its output on a generated sample image (nothing is uploaded; it all runs in your browser).</p>
+<div class="nav" id="nav"></div>
+<div class="grid">
+ <div class="card"><div class="tag" id="tag"></div><h2 id="ttl"></h2><p id="sum" style="margin:0 0 12px"></p><pre id="code"></pre></div>
+ <div class="card"><div class="tag">Simulated run</div>
+  <div class="row"><button class="run" id="run">▶ Run code</button><span id="pars" style="display:contents"></span></div>
+  <div class="log" id="log">Press Run to execute…</div>
+  <div class="figs" id="figs"></div>
+  <div class="note" id="note"></div>
+ </div>
+</div>
+</div>
+<script>
+const W=320,H=200;
+// ---------- helpers ----------
+const cl=v=>v<0?0:v>255?255:v;
+const cp=d=>new ImageData(new Uint8ClampedArray(d.data),d.width,d.height);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function scene(){const d=new ImageData(W,H),p=d.data;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;let r,g,b;
+  if(y<125){const t=y/125;r=20+215*t*t;g=60+90*t;b=85+10*t;
+   const dx=x-200,dy=y-110,s=Math.exp(-(dx*dx+dy*dy)/900);r+=120*s;g+=70*s;b-=20*s;
+   const cx=(x-90)/70,cy=(y-55)/16;if(cx*cx+cy*cy<1){r*=.25;g*=.3;b*=.35}}
+  else{const t=(y-125)/75;r=22+25*t;g=40+20*t;b=48+10*t;if((x*7+y*3)%23<2){r+=25;g+=25;b+=25}}
+  p[i]=cl(r);p[i+1]=cl(g);p[i+2]=cl(b);p[i+3]=255}
+ return d}
+const S=scene();
+const gray=d=>{const o=cp(d),p=o.data;for(let i=0;i<p.length;i+=4){const g=Math.round(.299*p[i]+.587*p[i+1]+.114*p[i+2]);p[i]=p[i+1]=p[i+2]=g}return o};
+function rgb2hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+ if(d){if(mx==r)h=60*(((g-b)/d)%6);else if(mx==g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4)}
+ if(h<0)h+=360;return[Math.round(h/2)%180,mx?Math.round(255*d/mx):0,mx]}
+function hsv2rgb(h,s,v){h*=2;s/=255;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;
+ const t=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h/60)%6];return t.map(u=>Math.round(u+m))}
+function hsvMap(d,fn){const o=cp(d),p=o.data;for(let i=0;i<p.length;i+=4){const q=fn(...rgb2hsv(p[i],p[i+1],p[i+2]));const r=hsv2rgb(...q);p[i]=r[0];p[i+1]=r[1];p[i+2]=r[2]}return o}
+const rleEnc=s=>{let e='',pc='',n=1;if(!s)return'';for(const c of s){if(c!==pc){if(pc)e+=n+pc;n=1;pc=c}else n++}return e+n+pc};
+const rleDec=s=>{let o='',n='';for(const c of s){if(/\d/.test(c))n+=c;else{o+=c.repeat(+n);n=''}}return o};
+const shape=d=>`(${d.height}, ${d.width}, 3)`;
+
+// ---------- techniques ----------
+const T=[
+{id:'median',tag:'Enhancement · Denoise',name:'Median Filter',
+ sum:'Replaces every pixel with the median of its neighbourhood. Removes salt-and-pepper noise (random black/white dots) while keeping edges sharp. Slower than a Gaussian blur on big images.',
+ code:`import cv2
+
+# Load the noisy image
+image = cv2.imread('images (2).jpg')
+
+# Apply median filter using OpenCV's built-in function
+# ksize is the kernel size and must be an odd number
+denoised_image = cv2.medianBlur(image, ksize=7)
+
+# Display the original and denoised images
+cv2.imshow("Original Image", image)
+cv2.imshow("Denoised Image (Median Filter)", denoised_image)
+cv2.imwrite('denoised_image.jpg', denoised_image)  # save result
+
+cv2.waitKey(0)           # wait for a key press
+cv2.destroyAllWindows()  # close the windows`,
+ run(){const n=cp(S),p=n.data;for(let i=0;i<p.length;i+=4)if(rnd()<.06){const v=rnd()<.5?0:255;p[i]=p[i+1]=p[i+2]=v}
+  const k=3,o=cp(n),b=new Uint8Array(49);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let c=0;c<3;c++){let m=0;
+   for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){const xx=Math.min(W-1,Math.max(0,x+i)),yy=Math.min(H-1,Math.max(0,y+j));b[m++]=n.data[(yy*W+xx)*4+c]}
+   b.sort();o.data[(y*W+x)*4+c]=b[24]}
+  return{log:['Loaded image, shape: '+shape(n)+' (demo adds 6% salt-and-pepper noise)','medianBlur(ksize=7) done','Saved denoised_image.jpg'],outs:[['Original Image',n],['Denoised Image (Median Filter)',o]]}}},
+{id:'bc',tag:'Enhancement · Tone',name:'Brightness & Contrast',
+ sum:'Applies new = |alpha × pixel + beta|, clipped to 0–255. Alpha scales contrast, beta shifts brightness. With alpha=2 and beta=100 most bright areas saturate to white.',
+ code:`import cv2
+
+# Load an image
+image = cv2.imread("fady.png")
+cv2.imshow("Original Image", image)
+
+# Adjust contrast (alpha) and brightness (beta)
+alpha = 2     # contrast control (1.0 = unchanged)
+beta = 100    # brightness control (added to every pixel)
+
+# Apply the transformation: out = |alpha * in + beta|, clipped to 0-255
+adjusted = cv2.convertScaleAbs(image, alpha=alpha, beta=beta)
+
+# Display the adjusted image
+cv2.imshow("Adjusted Image", adjusted)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ par:[{k:'a',label:'alpha',type:'range',min:.5,max:3,step:.1,val:2},{k:'b',label:'beta',type:'range',min:-100,max:100,step:5,val:100}],
+ run(P){const o=cp(S),p=o.data;for(let i=0;i<p.length;i+=4)for(let c=0;c<3;c++)p[i+c]=cl(Math.round(Math.abs(P.a*p[i+c]+P.b)));
+  return{log:['alpha = '+P.a+', beta = '+P.b,'convertScaleAbs applied to '+shape(S)],outs:[['Original Image',S],['Adjusted Image',o]]}}},
+{id:'tr',tag:'Geometric',name:'Translation (Shift)',
+ sum:'Moves every pixel along X and Y with a 2×3 translation matrix and warpAffine. The content is unchanged; uncovered areas become black.',
+ code:`import cv2
+import numpy as np
+
+# Load the image
+image = cv2.imread("fady.png")
+
+# Get the dimensions of the image
+rows, cols = image.shape[:2]
+
+# Define translation distances
+t_x = 100  # shift 100 pixels to the right
+t_y = 50   # shift 50 pixels down
+
+# Translation matrix: [[1, 0, t_x], [0, 1, t_y]]
+translation_matrix = np.float32([[1, 0, t_x], [0, 1, t_y]])
+
+# Perform the translation (output size stays cols x rows)
+translated_image = cv2.warpAffine(image, translation_matrix, (cols, rows))
+
+# Display the images
+cv2.imshow("Original Image", image)
+cv2.imshow("Translated Image", translated_image)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ run(){const o=new ImageData(W,H);for(let i=3;i<o.data.length;i+=4)o.data[i]=255;
+  for(let y=0;y<H-50;y++)for(let x=0;x<W-100;x++){const a=(y*W+x)*4,b=((y+50)*W+x+100)*4;for(let c=0;c<3;c++)o.data[b+c]=S.data[a+c]}
+  return{log:['rows, cols = '+H+', '+W,'translation_matrix =\n[[  1.   0. 100.]\n [  0.   1.  50.]]'],outs:[['Original Image',S],['Translated Image',o]]}}},
+{id:'rot',tag:'Geometric',name:'Rotation',
+ sum:'Turns the image around its centre by an angle. Positive angles rotate clockwise per the slide (imutils.rotate keeps the original canvas size). Here: 180°.',
+ code:`import cv2
+import imutils  # pip install imutils: simpler helpers on top of OpenCV
+
+# Load the image
+image = cv2.imread("fady.png")
+cv2.imshow("original", image)
+cv2.waitKey(0)
+
+# Rotate the image by 180 degrees around its centre
+rotated = imutils.rotate(image, 180)
+
+# Display the rotated image
+cv2.imshow("rotated 180 degrees around center", rotated)
+cv2.waitKey(0)
+
+# Close all OpenCV windows
+cv2.destroyAllWindows()`,
+ run(){const o=new ImageData(W,H);for(let i=0;i<W*H;i++){const j=(W*H-1-i)*4;for(let c=0;c<4;c++)o.data[i*4+c]=S.data[j+c]}
+  return{log:['imutils.rotate(image, 180) -> shape '+shape(o)],outs:[['original',S],['rotated 180 degrees around center',o]]}}},
+{id:'rs',tag:'Geometric',name:'Resize (Scale)',
+ sum:'Changes width and height. Down-scaling drops pixels (smaller file, less detail); up-scaling invents new pixels and can look blurry.',
+ code:`import cv2
+
+# Load the image
+image = cv2.imread("fady.png")
+
+# Get the original image's dimensions (height, width)
+(h, w) = image.shape[:2]
+
+# Define the new dimensions (e.g., scale down by 50%)
+new_w = int(w * 0.5)  # 50% of the original width
+new_h = int(h * 0.5)  # 50% of the original height
+
+# Resize the image (note: cv2 wants (width, height) order)
+scaled_image = cv2.resize(image, (new_w, new_h))
+
+# Display the scaled image
+cv2.imshow("Scaled Image", scaled_image)
+cv2.waitKey(0)
+
+# Close all OpenCV windows
+cv2.destroyAllWindows()`,
+ par:[{k:'f',label:'scale',type:'range',min:.25,max:1,step:.05,val:.5}],
+ run(P){const nw=Math.max(1,Math.floor(W*P.f)),nh=Math.max(1,Math.floor(H*P.f)),o=new ImageData(nw,nh);
+  for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){const sx=Math.min(W-1,Math.floor(x/P.f)),sy=Math.min(H-1,Math.floor(y/P.f));for(let c=0;c<4;c++)o.data[(y*nw+x)*4+c]=S.data[(sy*W+sx)*4+c]}
+  return{log:['Original: w='+W+', h='+H,'new_w='+nw+', new_h='+nh],outs:[['Original ('+W+'×'+H+')',S],['Scaled Image ('+nw+'×'+nh+')',o]]}}},
+{id:'g2c',tag:'Colour · Bit depth',name:'8-bit → 24-bit',
+ sum:'A grayscale image has one channel (8 bits). Converting to RGB copies it into three channels (24 bits); editing a channel then tints the picture. Here R and G are zeroed, giving a blue image.',
+ code:`import cv2
+
+# Load an 8-bit grayscale image (1 channel)
+grayscale_image = cv2.imread('download.jpg', cv2.IMREAD_GRAYSCALE)
+
+# Convert to 24-bit: copies the gray value into 3 channels
+rgb_image = cv2.cvtColor(grayscale_image, cv2.COLOR_GRAY2RGB)
+
+# Zero the Red (0) and Green (1) channels -> only Blue stays
+rgb_image[:, :, 0] = 0
+rgb_image[:, :, 1] = 0
+
+# OpenCV displays BGR, so convert back before showing
+bgr_image_for_display = cv2.cvtColor(rgb_image, cv2.COLOR_RGB2BGR)
+
+cv2.imshow('8-bit Grayscale Image', grayscale_image)
+cv2.imshow('Blue-Tinted 24-bit RGB Image', bgr_image_for_display)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ run(){const g=gray(S),o=cp(g);for(let i=0;i<o.data.length;i+=4){o.data[i]=0;o.data[i+1]=0}
+  return{log:['grayscale_image.shape = ('+H+', '+W+')   # 8-bit, 1 channel','rgb_image.shape       = '+shape(S)+'  # 24-bit, 3 channels'],outs:[['8-bit Grayscale Image',g],['Blue-Tinted 24-bit RGB Image',o]]}}},
+{id:'c2g',tag:'Colour · Bit depth',name:'24-bit → 8-bit',
+ sum:'Collapses three colour channels into one brightness channel using a weighted sum (0.299 R + 0.587 G + 0.114 B). Smaller data, colour information lost.',
+ code:`import cv2
+
+# Load the 24-bit colour image (3 channels, stored as BGR)
+image = cv2.imread('fady.png')
+
+# Convert to an 8-bit grayscale image (1 channel)
+grayscale_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+# Display the original 24-bit image and the converted 8-bit one
+cv2.imshow('Original 24-bit RGB Image', image)
+cv2.imshow('Converted 8-bit Grayscale Image', grayscale_image)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ run(){return{log:['image.shape           = '+shape(S)+'  -> '+(W*H*3)+' bytes','grayscale_image.shape = ('+H+', '+W+')  -> '+(W*H)+' bytes'],outs:[['Original 24-bit RGB Image',S],['Converted 8-bit Grayscale Image',gray(S)]]}}},
+{id:'hue',tag:'HSV',name:'HSV: Hue shift',
+ sum:'HSV separates colour type (Hue), intensity (Saturation) and brightness (Value). Adding to Hue rotates colours around the wheel. OpenCV stores hue as 0–179, so it wraps with % 180.',
+ code:`# Convert BGR to HSV
+hsv_image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+# Get hue shift value from the user
+hue_shift = int(input("Enter the hue shift value (0-179): "))
+
+# Modify the Hue channel (index 0), wrapping around at 180
+hue_channel = hsv_image[:, :, 0]
+hue_channel = (hue_channel + hue_shift) % 180
+hsv_image[:, :, 0] = hue_channel
+
+# Convert back to BGR
+modified_image = cv2.cvtColor(hsv_image, cv2.COLOR_HSV2BGR)
+
+# Display the images
+cv2.imshow('Original Image', image)
+cv2.imshow('Modified Hue Image', modified_image)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ par:[{k:'h',label:'hue shift',type:'range',min:0,max:179,step:1,val:60}],
+ run(P){return{log:['Enter the hue shift value (0-179): '+P.h],outs:[['Original Image',S],['Modified Hue Image',hsvMap(S,(h,s,v)=>[(h+P.h)%180,s,v])]]}}},
+{id:'sat',tag:'HSV',name:'HSV: Saturation',
+ sum:'Multiplies the Saturation channel: below 1 fades toward gray, above 1 makes colours more vivid. np.clip keeps values in the valid 0–255 range.',
+ code:`import numpy as np
+
+# Convert from BGR to HSV
+hsv_image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+# Saturation is channel 1 (0 = gray, 255 = full colour)
+saturation_channel = hsv_image[:, :, 1]
+
+# Ask the user for the saturation multiplier
+multiplier = float(input("Enter the saturation multiplier (e.g., 1.5): "))
+
+# Apply the effect; np.clip keeps pixels inside 0-255
+saturation_channel = np.clip(saturation_channel * multiplier, 0, 255)
+hsv_image[:, :, 1] = saturation_channel
+
+# Convert back from HSV to BGR
+modified_image = cv2.cvtColor(hsv_image, cv2.COLOR_HSV2BGR)
+
+cv2.imshow('Original Image', image)
+cv2.imshow('Modified Saturation Image', modified_image)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ par:[{k:'m',label:'multiplier',type:'range',min:0,max:3,step:.1,val:1.5}],
+ run(P){return{log:['Enter the saturation multiplier (e.g., 1.5): '+P.m],outs:[['Original Image',S],['Modified Saturation Image',hsvMap(S,(h,s,v)=>[h,cl(Math.round(s*P.m)),v])]]}}},
+{id:'val',tag:'HSV',name:'HSV: Value (brightness)',
+ sum:'Adds to the Value channel to brighten the image. Watch out: on a uint8 array the addition wraps past 255 before np.clip can act, which produces the dark blotches seen in the slide.',
+ code:`# Convert the image to HSV colour space
+hsv_image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+# Get user input for the value adjustment
+value_adjustment = int(input("Enter the value adjustment amount: "))
+
+# Value is channel 2 (0 = black, 255 = full brightness)
+value_Channel = hsv_image[:, :, 2]
+# CAUTION: uint8 + int wraps (250 + 20 -> 14) BEFORE clip runs.
+# Safer: np.clip(value_Channel.astype(int) + value_adjustment, 0, 255)
+value_Channel = np.clip(value_Channel + value_adjustment, a_min=0, a_max=255)
+hsv_image[:, :, 2] = value_Channel
+
+# Convert back from HSV to BGR
+modified_image = cv2.cvtColor(hsv_image, cv2.COLOR_HSV2BGR)
+
+cv2.imshow('Original Image', image)
+cv2.imshow('Modified Value Image', modified_image)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ par:[{k:'v',label:'adjustment',type:'range',min:0,max:100,step:5,val:50}],
+ run(P){return{log:['Enter the value adjustment amount: '+P.v,P.v?'Pixels with V + '+P.v+' > 255 wrapped around (uint8 overflow)':'No change'],outs:[['Original Image',S],['Modified Value Image (wraps like the slide)',hsvMap(S,(h,s,v)=>[h,s,(v+P.v)&255])]]}}},
+{id:'tv',tag:'Enhancement · Denoise',name:'TV Regularization (Chambolle)',
+ sum:'Total Variation denoising smooths flat regions but keeps strong edges by penalising the total gradient. Higher weight means stronger denoising. This demo uses a simplified TV solver, so results approximate skimage.',
+ code:`import cv2
+from skimage.restoration import denoise_tv_chambolle  # pip install scikit-image
+
+# Load the input image as grayscale (ensure the file path is correct)
+image = cv2.imread('images1.png', cv2.IMREAD_GRAYSCALE)
+
+# Apply TV regularization
+lambda_reg = 0.9  # regularization parameter (controls smoothing strength)
+tv_denoised_image = denoise_tv_chambolle(image, weight=lambda_reg)
+
+cv2.imshow("original ", image)
+cv2.imshow("tv_denoised_image ", tv_denoised_image)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`,
+ par:[{k:'w',label:'weight',type:'range',min:.05,max:1,step:.05,val:.5}],
+ run(P){const g=gray(S),n=g.data,f=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)f[i]=cl(n[i*4]+(rnd()-.5)*60)/255;
+  const noisy=new ImageData(W,H);for(let i=0;i<W*H;i++){noisy.data[i*4]=noisy.data[i*4+1]=noisy.data[i*4+2]=f[i]*255;noisy.data[i*4+3]=255}
+  let u=Float32Array.from(f);const px=new Float32Array(W*H),py=new Float32Array(W*H),lam=P.w*.12;
+  for(let it=0;it<70;it++){
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,gx=x<W-1?u[i+1]-u[i]:0,gy=y<H-1?u[i+W]-u[i]:0,m=Math.sqrt(gx*gx+gy*gy+1e-4);px[i]=gx/m;py[i]=gy/m}
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,dv=px[i]-(x?px[i-1]:0)+py[i]-(y?py[i-W]:0);u[i]+=.2*((f[i]-u[i])+lam*dv)}}
+  const o=new ImageData(W,H);for(let i=0;i<W*H;i++){o.data[i*4]=o.data[i*4+1]=o.data[i*4+2]=cl(u[i]*255);o.data[i*4+3]=255}
+  return{log:['weight (lambda_reg) = '+P.w,'denoise_tv_chambolle finished (simplified demo solver, 70 iterations)'],outs:[['original (noise added for the demo)',noisy],['tv_denoised_image',o]]}}},
+{id:'rle',tag:'Compression · Lossless',name:'Run-Length Encoding',
+ sum:'Replaces each run of repeated values with a count plus the value, e.g. AAAAAA becomes 6A. Great for data with long runs (simple images, fax); on random data it can make the output bigger.',
+ code:`def rle_encode(data):
+    encoding = ''
+    prev_char = ''
+    count = 1
+
+    if not data:          # empty input -> empty output
+        return ''
+
+    for char in data:
+        if char != prev_char:      # a new run starts
+            if prev_char:          # flush the previous run
+                encoding += str(count) + prev_char
+            count = 1
+            prev_char = char
+        else:
+            count += 1             # same char: extend the run
+    encoding += str(count) + prev_char   # flush the last run
+    return encoding
+
+data = "AAAAAABBBCCDAA"
+encoded_data = rle_encode(data)
+print("RLE Encoded Data:", encoded_data)`,
+ par:[{k:'t',label:'data',type:'text',val:'AAAAAABBBCCDAA'}],
+ run(P){const s=P.t.replace(/\d/g,''),e=rleEnc(s);return{log:['RLE Encoded Data: '+e,'Input length: '+s.length+' chars -> Encoded: '+e.length+' chars'+(e.length>s.length?'  (bigger! few repeated runs)':'')],outs:[]}}},
+{id:'rld',tag:'Compression · Lossless',name:'RLE Decoding',
+ sum:'Reverses RLE: read the digits to build the count, then repeat the next character that many times. Lossless, so the original is restored exactly.',
+ code:`def rle_decode(data):
+    decoded = ''
+    count = ''
+
+    for char in data:
+        if char.isdigit():
+            count += char                    # build the count as a string
+        else:
+            decoded += char * int(count)     # repeat the character 'count' times
+            count = ''                       # reset the count for the next run
+
+    return decoded
+
+# Example usage
+encoded_data = '6A1F2D7C1A17E'
+decoded_data = rle_decode(encoded_data)
+print(f"Encoded: {encoded_data}")
+print(f"Decoded: {decoded_data}")`,
+ par:[{k:'t',label:'encoded',type:'text',val:'6A1F2D7C1A17E'}],
+ run(P){const t=P.t.replace(/[^0-9A-Za-z]/g,'');let d='';try{d=rleDec(t)}catch(e){d='(error)'}
+  return{log:['Encoded: '+t,'Decoded: '+d],outs:[]}}}
+];
+
+const DESC={
+median:'The median filter slides a small window (the kernel, for example 7×7) over every pixel, sorts the values inside the window and writes the middle one into the output. One extreme value cannot drag the middle value, so isolated black or white dots (salt-and-pepper noise) simply disappear while real edges stay sharp. Trade-offs: it is slower than a Gaussian blur on large images and weaker against wide-spread, irregular noise. The kernel size must be odd so there is always a true centre pixel.',
+bc:'Every pixel value goes through one formula, new = |α × old + β|, and is then limited to the range 0–255. Alpha (α) multiplies the values, which stretches or squeezes the gap between dark and light, so it controls contrast. Beta (β) is added to every pixel, which slides the whole image brighter or darker. With α = 2 and β = 100 most mid and bright pixels overshoot 255 and clip to pure white, so the picture looks washed out.',
+tr:'Translation moves the whole picture along the X axis (left or right) and the Y axis (up or down) without changing its content. OpenCV does this with warpAffine and a 2×3 matrix that stores the two shift amounts. Pixels pushed outside the canvas are lost, and the newly exposed area is filled with black.',
+rot:'Rotation turns the image around a point, normally its centre, by an angle. Positive and negative angles turn in opposite directions. Every pixel is moved with a formula built from the sine and cosine of the angle. 180° is the simplest case: it flips the image both horizontally and vertically. The imutils library wraps this in one call and keeps the canvas size.',
+rs:'Resizing changes the width and height of the image. Down-scaling removes pixels, so the file gets smaller but fine detail is lost. Up-scaling has to invent new pixels by interpolating between neighbours, which can look blurry if pushed too far. Remember that cv2.resize expects the size as (width, height), the opposite order of image.shape.',
+g2c:'A grayscale image stores one number per pixel (8 bits). A 24-bit colour image stores three numbers per pixel: red, green and blue. Converting gray to RGB simply copies the gray value into all three channels, so it still looks gray. Once the channels exist you can edit them separately: zeroing red and green, as here, leaves only blue, so the picture turns blue.',
+c2g:'Converting 24-bit colour to 8-bit grayscale throws away the colour and keeps only how bright each pixel is. Brightness is a weighted sum of the channels, because the eye is most sensitive to green and least to blue: gray = 0.299 R + 0.587 G + 0.114 B. The result needs one third of the memory, but the colour cannot be recovered.',
+hue:'HSV describes colour with three numbers: Hue (which colour), Saturation (how vivid) and Value (how bright). Hue is an angle on the colour wheel, and OpenCV stores it as 0–179 (degrees divided by 2). Adding a number to Hue rotates every colour around the wheel, so red becomes green, blue becomes magenta and so on. The % 180 makes the value wrap back to 0 after passing 179.',
+sat:'Saturation says how pure a colour is: 0 is gray and 255 is fully vivid. Multiplying the channel by a number above 1 makes colours stronger, and a number below 1 fades them toward gray. np.clip stops results above 255 from overflowing. Hue and brightness are untouched, which is why HSV is easier than RGB for this kind of edit.',
+val:'Value is the brightness channel: 0 is black and 255 is full brightness. Adding a number brightens the image without changing the colour type or its vividness. Be careful with uint8 arrays: the addition wraps around past 255 (250 + 50 becomes 44) before np.clip gets a chance to act, which produces the dark blotches visible in the slide. Convert to a larger type first to avoid it.',
+tv:'Total Variation (TV) regularization removes noise by finding a new image that stays close to the noisy one but has a small total gradient (the sum of all pixel-to-pixel changes). Flat noisy areas get smoothed strongly because every tiny wiggle costs extra, while a real edge is a single big jump that is cheaper to keep than to blur. The weight parameter sets the balance: larger means smoother. skimage solves it with the Chambolle algorithm, which repeatedly computes the gradient, shrinks small gradients and updates the pixels.',
+rle:'Run-length encoding is a simple lossless compression method. It scans the data, finds runs of the same value and replaces each run with a count followed by the value, so AAAAAA becomes 6A. It works very well for data with long runs, such as fax pages, icons or images with large flat areas, but on data with few repeats the output can be larger than the input.',
+rld:'Decoding reverses the process exactly, so no information is lost. Read characters one at a time: digits are collected into a count (this allows counts such as 17), and the first non-digit character is repeated that many times. Then the count is reset and the scan continues.'};
+const G=[[1,2,3],[4,5,6],[7,8,9]];
+const MATH={
+median:['<b>Take one 3×3 neighbourhood.</b> The centre pixel (8) is the one being replaced.',{row:[{m:[[10,15,200],[5,8,12],[7,255,9]],cap:'Neighbourhood',hl:[[1,1]]},'→',{m:[[5,7,8,9,10,12,15,200,255]],cap:'Step 1: sort all 9 values',hl:[[0,4]]}]},'Step 2: the middle (5th) of 9 sorted values is <code>10</code>. Step 3: the centre pixel changes from 8 to 10.',{row:[{m:[[10,15,200],[5,10,12],[7,255,9]],cap:'Result: centre 8 → 10',hl:[[1,1]]}]},'Why not the average? The mean is 521 ÷ 9 ≈ <code>57.9</code>, dragged up by the noise values 200 and 255. The median ignores such outliers. With ksize=7 the same idea uses a 7×7 window: 49 values, and the 25th is the median.'],
+bc:['Formula: <code>new = |α × old + β|</code>, clipped to 0–255. Take a row of 5 pixels with α = 2 and β = 100:',{row:[{m:[[20,60,100,140,200]],cap:'Original'},'→',{m:[[140,220,255,255,255]],cap:'After α=2, β=100',hl:[[0,2],[0,3],[0,4]]}]},'20 × 2 + 100 = <code>140</code>, 60 × 2 + 100 = <code>220</code>, 100 × 2 + 100 = 300 → clipped to <code>255</code>. The highlighted pixels clipped, so their differences are lost (pure white).','α spreads values apart (more contrast); β moves them all up or down (brightness).'],
+tr:['Each pixel at <code>(x, y)</code> is multiplied by the matrix: <code>[x′, y′] = [[1, 0, tx], [0, 1, ty]] · [x, y, 1]</code>, which gives <code>x′ = x + tx</code> and <code>y′ = y + ty</code>.','With tx = 100 and ty = 50, the pixel at (20, 10) moves to <code>(120, 60)</code>. Here is a tiny 3×3 image shifted by (1, 1):',{row:[{m:G,cap:'Original',hl:[[0,0]]},'→',{m:[[0,0,0],[0,1,2],[0,4,5]],cap:'Shifted by tx=1, ty=1',hl:[[1,1]]}]},'Pixel 1 moved from (0,0) to (1,1). Pixels 3, 6, 7, 8, 9 were pushed off the edge and lost; the uncovered row and column are filled with 0 (black).'],
+rot:['Rotation about the centre (cx, cy) by angle θ: <code>x′ = cosθ·(x−cx) − sinθ·(y−cy) + cx</code> and <code>y′ = sinθ·(x−cx) + cosθ·(y−cy) + cy</code>.','For θ = 180°, cos = −1 and sin = 0, so <code>x′ = 2cx − x</code> and <code>y′ = 2cy − y</code>. In a 3×3 image the centre is (1,1), so pixel (0,0) lands at (2,2):',{row:[{m:G,cap:'Original',hl:[[0,0]]},'→',{m:[[9,8,7],[6,5,4],[3,2,1]],cap:'Rotated 180°',hl:[[2,2]]}]},'Every pixel swaps with the one on the opposite side of the centre; the centre pixel (5) stays in place.'],
+rs:['<b>Down-scale by 50%:</b> each output pixel is built from a 2×2 block of input pixels (cv2.resize uses bilinear interpolation, which for exactly 0.5 equals the block average).',{row:[{m:[[10,20,30,40],[50,60,70,80],[90,100,110,120],[130,140,150,160]],cap:'4×4 original',hl:[[0,0],[0,1],[1,0],[1,1]]},'→',{m:[[35,55],[115,135]],cap:'2×2 result',hl:[[0,0]]}]},'Top-left: (10 + 20 + 50 + 60) ÷ 4 = <code>35</code>. Top-right: (30 + 40 + 70 + 80) ÷ 4 = <code>55</code>.','<b>Up-scale:</b> new pixels are interpolated between neighbours:',{row:[{m:[[10,30]],cap:'Original'},'→',{m:[[10,20,30]],cap:'Scaled up',hl:[[0,1]]}]},'The new middle pixel is (10 + 30) ÷ 2 = <code>20</code>. It was never in the original, which is why large up-scales look soft.'],
+g2c:['One 8-bit gray value is copied into the three channels (R, G, B). Then red and green are set to 0.',{row:[{m:[[50,120],[200,255]],cap:'Gray (1 byte each)'},'→',{m:[['(50,50,50)','(120,120,120)'],['(200,200,200)','(255,255,255)']],cap:'GRAY2RGB: (R,G,B)'},'→',{m:[['(0,0,50)','(0,0,120)'],['(0,0,200)','(0,0,255)']],cap:'R=0, G=0: only blue left',hl:[[0,0],[0,1],[1,0],[1,1]]}]},'Storage grows from 1 byte to 3 bytes per pixel, but no new colour information is created, so the image only looks coloured after you edit a channel.'],
+c2g:['Formula: <code>gray = 0.299 R + 0.587 G + 0.114 B</code>, rounded.',{row:[{m:[['(200,100,50)','(255,0,0)'],['(0,255,0)','(0,0,255)']],cap:'Colour pixels (R,G,B)'},'→',{m:[[124,76],[150,29]],cap:'Gray values',hl:[[0,0]]}]},'Pixel (200,100,50): 0.299×200 + 0.587×100 + 0.114×50 = 59.8 + 58.7 + 5.7 = <code>124.2 → 124</code>.','Pure green (150) is much brighter than pure blue (29) in gray, because the weights follow human vision.'],
+hue:['Hue in OpenCV is degrees ÷ 2 (0–179). Colour names: 0 = red, 30 = yellow, 60 = green, 90 = cyan, 120 = blue, 150 = magenta. Rule: <code>new = (H + shift) % 180</code>. Shift = 60:',{row:[{m:[[0,30,90,150]],cap:'Hue before (red, yellow, cyan, magenta)'},'→',{m:[[60,90,150,30]],cap:'Hue after (green, cyan, magenta, yellow)',hl:[[0,3]]}]},'0 + 60 = <code>60</code> (red becomes green). 150 + 60 = 210, and 210 % 180 = <code>30</code>: it wrapped around the wheel (magenta becomes yellow). Saturation and Value are unchanged.'],
+sat:['Rule: <code>S′ = clip(S × multiplier, 0, 255)</code>. A saturation of 0 is gray, 255 is fully vivid.',{row:[{m:[[0,60,120,200]],cap:'Saturation before'},'→',{m:[[0,90,180,255]],cap:'× 1.5 (more vivid)',hl:[[0,3]]},{m:[[0,30,60,100]],cap:'× 0.5 (fades to gray)'}]},'200 × 1.5 = 300, which is above 255, so np.clip limits it to <code>255</code> (highlighted). A gray pixel (S = 0) stays gray whatever the multiplier, because 0 × anything = 0.'],
+val:['Rule from the slide: <code>V′ = clip(V + adjustment)</code>, but V is stored as uint8 (0–255). With adjustment = 50:',{row:[{m:[[100,200,250]],cap:'Value before'},'→',{m:[[150,250,44]],cap:'uint8 wraps (slide code)',hl:[[0,2]]},{m:[[150,250,255]],cap:'Fixed: astype(int) then clip',hl:[[0,2]]}]},'250 + 50 = 300, but uint8 can only hold 0–255, so it wraps to 300 − 256 = <code>44</code>: a bright pixel becomes dark. That is the black blob in the slide screenshot. Casting to int first lets np.clip produce the correct <code>255</code>.'],
+tv:['TV minimises <code>½ Σ (u − f)² + λ · Σ |u(i+1) − u(i)|</code>: a data term (stay close to the noisy image f) plus λ × total variation (the sum of absolute jumps). Illustrative numbers with λ = 0.9 on a 1D row:','<b>Case 1, flat but noisy.</b> f = [10, 14, 9, 13, 10]. Keeping it as is: data term 0, TV = 4+5+4+3 = 16, cost = 0 + 0.9 × 16 = <code>14.4</code>. Smoothing to the average 11.2 everywhere: data term = ½(1.44+7.84+4.84+3.24+1.44) = 9.4, TV = 0, cost = <code>9.4</code>. Smoothing wins, so the noise is removed.',{row:[{m:[[10,14,9,13,10]],cap:'Noisy f'},'→',{m:[[11.2,11.2,11.2,11.2,11.2]],cap:'Denoised u',hl:[[0,0],[0,1],[0,2],[0,3],[0,4]]}]},'<b>Case 2, a real edge.</b> f = [10, 10, 10, 90, 90, 90]. Keeping the edge: data term 0, TV = 80, cost = 0.9 × 80 = <code>72</code>. Flattening everything to 50: data term = ½ × 6 × 1600 = 4800, cost = <code>4800</code>. The edge is kept because destroying it costs far more than preserving it.',{row:[{m:[[10,10,10,90,90,90]],cap:'Edge is preserved',hl:[[0,2],[0,3]]}]},'Real skimage values use a different scale for λ (the weight), but the trade-off is the same.'],
+rle:['<b>Step 1: find the runs</b> in <code>AAAAAABBBCCDAA</code>. <b>Step 2:</b> write count + value for each run.',{row:[{m:[['A','B','C','D','A'],[6,3,2,1,2]],cap:'Runs: value (top) and count (bottom)'},'→',{m:[['6A','3B','2C','1D','2A']],cap:'Encoded pairs'}]},'Result: <code>6A3B2C1D2A</code>. The input was 14 characters, the output is 10, so about 29% smaller (compression ratio 14 : 10).','<b>Bad case:</b> <code>ABCD</code> has no repeats and becomes <code>1A1B1C1D</code>: 4 characters turn into 8. RLE only helps when runs are long.'],
+rld:['Decode <code>6A1F2D7C1A17E</code>: collect digits into a count, then repeat the letter.',{row:[{m:[['6A','1F','2D','7C','1A','17E']],cap:'Count + value tokens'},'→',{m:[['AAAAAA','F','DD','CCCCCCC','A','E × 17']],cap:'Expanded',hl:[[0,5]]}]},'The token <code>17E</code> shows why digits are stored in a string first: the characters 1 and 7 together mean a count of 17, not 1 and then 7. Total length: 6 + 1 + 2 + 7 + 1 + 17 = <code>34</code> characters.']};
+const mc=document.createElement('div');mc.className='card';mc.style.marginTop='16px';mc.innerHTML='<div class="tag">Worked example</div><h2>How the math works, step by step</h2><div id="mbody"></div>';document.querySelector('.grid').after(mc);
+function mat(o){const hl=o.hl||[];return '<figure class="mx"><table>'+o.m.map((r,i)=>'<tr>'+r.map((v,j)=>'<td class="'+(hl.some(h=>h[0]==i&&h[1]==j)?'h':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</table><figcaption>'+(o.cap||'')+'</figcaption></figure>'}
+function renderMath(id){document.getElementById('mbody').innerHTML=(MATH[id]||[]).map(b=>typeof b=='string'?'<p class="ml">'+b+'</p>':'<div class="mrow">'+b.row.map(x=>typeof x=='string'?'<span class="arr">'+x+'</span>':mat(x)).join('')+'</div>').join('')}
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const COL=['#e11d74','#f97316','#d97706','#16a34a','#0d9488','#0284c7','#4f46e5','#9333ea','#c026d3','#e11d48','#ea580c','#2563eb','#059669'];
+let cur=0,P={},busy=false;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function pick(i){cur=i;const t=T[i];P={};
+ [...$('nav').children].forEach((b,j)=>b.classList.toggle('on',j==i));
+ document.documentElement.style.setProperty('--a',COL[i%COL.length]);$('tag').textContent=t.tag;$('ttl').textContent=t.name;$('sum').textContent=DESC[t.id]||t.sum;renderMath(t.id);
+ $('code').innerHTML=esc(t.code).replace(/(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(import|from|def|return|if|not|for|in|else|as)\b|\b(\d+\.?\d*)\b|\b(cv2|np)\b/gm,(x,c,s,k,n,m)=>`<span class="${c?'c':s?'s':k?'k':n?'n':'m'}">${x}</span>`);
+ $('pars').innerHTML='';
+ (t.par||[]).forEach(p=>{P[p.k]=p.val;const l=document.createElement('label');l.className='par';
+  const inp=document.createElement('input');inp.type=p.type;if(p.type=='range'){inp.min=p.min;inp.max=p.max;inp.step=p.step}inp.value=p.val;
+  const v=document.createElement('b');v.textContent=p.type=='range'?p.val:'';
+  inp.oninput=()=>{P[p.k]=p.type=='range'?+inp.value:inp.value;if(p.type=='range')v.textContent=inp.value};
+  l.append(p.label+' ',inp,v);$('pars').append(l)});
+ $('log').textContent='Press Run to execute…';$('figs').innerHTML='';$('note').textContent='';
+ history.replaceState(null,'','#'+t.id)}
+T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.name;b.style.setProperty('--c',COL[i%COL.length]);b.onclick=()=>pick(i);$('nav').append(b)});
+$('run').onclick=async()=>{if(busy)return;busy=true;const btn=$('run');btn.disabled=true;btn.textContent='Running…';
+ const t=T[cur];$('figs').innerHTML='';$('log').textContent='$ python script.py\n';
+ await new Promise(r=>setTimeout(r,50));
+ const res=t.run(P);
+ for(const l of res.log){await new Promise(r=>setTimeout(r,250));$('log').textContent+=l+'\n'}
+ await new Promise(r=>setTimeout(r,200));
+ res.outs.forEach(([cap,d])=>{const c=document.createElement('canvas');c.width=d.width;c.height=d.height;c.getContext('2d').putImageData(d,0,0);
+  const f=document.createElement('figure');const fc=document.createElement('figcaption');fc.textContent=cap;f.append(c,fc);$('figs').append(f)});
+ if(res.outs.length)$('note').textContent='Sample image is generated in the browser, so results illustrate the effect rather than match your own files.';
+ btn.disabled=false;btn.textContent='▶ Run again';busy=false};
+try{const h=location.hash.slice(1);const i=T.findIndex(t=>t.id==h);pick(i<0?0:i)}catch(e){pick(0)}
+</script>
+</body>
+</html>
